@@ -1,97 +1,132 @@
-# CV Coach
+# 🎯 CV Coach — Diagnóstico ATS con IA
 
-Aplicación web que analiza la compatibilidad entre un currículum y una oferta laboral. Permite cargar un CV en PDF o pegar texto, obtiene un análisis asistido por IA y genera un reporte descargable.
+> ¿Tu CV pasaría el filtro de un sistema ATS? Pega tu CV y una oferta laboral, y obtén en segundos un análisis de compatibilidad con score, palabras clave faltantes y sugerencias accionables para mejorar.
 
-> **Demo pública:** añade aquí la URL de tu sitio alojado en Amazon S3 antes de entregar el proyecto.
+![Status](https://img.shields.io/badge/status-funcional-2DD4BF)
+![AWS](https://img.shields.io/badge/AWS-Lambda%20%7C%20S3%20%7C%20DynamoDB-F5A623)
+![Built with Kiro](https://img.shields.io/badge/built%20with-Kiro-8B5CF6)
 
-## Características
+🔗 **Demo en vivo:** [http://cv-coach-pq-2026-889068651074-us-east-1-an.s3-website-us-east-1.amazonaws.com](http://cv-coach-pq-2026-889068651074-us-east-1-an.s3-website-us-east-1.amazonaws.com)
 
-- Extracción de texto de CVs PDF directamente en el navegador con `pdfjs-dist`.
-- Análisis de compatibilidad ATS mediante una AWS Lambda Function URL que integra Groq.
-- Puntaje animado, palabras clave presentes y faltantes, fortalezas y sugerencias.
-- Descarga del reporte en PDF y copia del resultado al portapapeles.
-- Historial de análisis por sesión cuando la Lambda está configurada con DynamoDB.
-- Diseño responsive para escritorio y dispositivos móviles.
+🎥 **Video de presentación:** _(agregar enlace aquí una vez grabado)_
 
-## Tecnologías
+---
 
-| Área | Tecnología |
-| --- | --- |
-| Frontend | React 18, Vite |
-| Procesamiento de PDF | pdfjs-dist |
-| Reportes | jsPDF |
-| Iconos | Lucide React |
-| Hosting | Amazon S3 |
-| Backend | AWS Lambda Function URL |
-| IA | Groq API |
-| Historial opcional | Amazon DynamoDB |
+## 📖 El problema
 
-## Arquitectura
+Cada año, miles de postulantes son filtrados automáticamente por sistemas ATS (Applicant Tracking Systems) antes de que un humano siquiera vea su CV — muchas veces por no incluir las palabras clave exactas que la oferta pide, aunque sí tengan la experiencia relevante. La mayoría de las herramientas que resuelven esto (Jobscan, Teal, Rezi) son de pago, en inglés, y no están calibradas al mercado chileno/latinoamericano.
 
-```text
-Usuario
-  │
-  ▼
-React + Vite (Amazon S3)
-  ├── Extrae texto desde PDF en el navegador
-  └── POST / GET a AWS Lambda Function URL
-                         │
-                 ┌───────┴────────┐
-                 ▼                ▼
-              Groq API       DynamoDB (opcional)
+**CV Coach** resuelve esto de forma gratuita, instantánea y con feedback conversacional, específico y accionable — no solo un conteo de palabras.
+
+## ✨ Cómo funciona
+
+1. **Pegas o subes tu CV** (texto plano o PDF — la extracción ocurre en tu propio navegador, tu CV nunca se guarda como archivo en ningún servidor).
+2. **Pegas el texto de la oferta laboral** a la que quieres postular.
+3. **Un modelo de lenguaje (LLM)** analiza ambos textos y devuelve:
+   - Un **score de compatibilidad** (0-100)
+   - **Keywords presentes** vs. **keywords faltantes**
+   - **Fortalezas** detectadas en tu perfil
+   - **Sugerencias concretas y accionables** (no genéricas)
+4. Puedes **copiar el reporte**, **descargarlo en PDF**, o **volver a analizar** después de editar tu CV para ver tu progreso en tiempo real.
+
+## 🖼️ Capturas de pantalla
+
+> _Agregar aquí 2-3 capturas reales: (1) pantalla inicial con el formulario, (2) resultado con score y keywords, (3) vista mobile responsive._
+
+```
+[ Captura 1: pantalla inicial ]
+[ Captura 2: resultado del análisis ]
+[ Captura 3: vista mobile ]
 ```
 
-## Ejecutar localmente
+## 🏗️ Arquitectura
 
-### Requisitos
+```
+┌──────────────┐       ┌─────────────────┐       ┌──────────────────┐
+│   Usuario    │──────▶│  Frontend React  │──────▶│  AWS Lambda        │
+│  (navegador) │       │  (S3 Static Site) │       │  (Function URL)   │
+└──────────────┘       └─────────────────┘       └─────────┬──────────┘
+                                                             │
+                              ┌──────────────────────────────┼──────────────────────┐
+                              ▼                              ▼                      
+                    ┌──────────────────┐          ┌─────────────────────┐
+                    │    Groq API      │          │   Amazon DynamoDB   │
+                    │  (LLM - análisis)│          │ (historial persist.)│
+                    └──────────────────┘          └─────────────────────┘
+```
 
-- Node.js 18 o superior
-- npm
-- Una AWS Lambda Function URL configurada para el análisis
+**Flujo de datos:**
+1. El navegador extrae el texto del PDF localmente (`pdf.js`) — nada se sube como archivo.
+2. El frontend (alojado en **Amazon S3** como sitio estático) envía el texto del CV + oferta a una **AWS Lambda** vía Function URL.
+3. La Lambda arma un prompt estructurado y consulta un LLM (Groq/Llama 3.3) pidiendo una respuesta JSON estricta.
+4. El resultado se guarda de forma asíncrona en **Amazon DynamoDB**, asociado a un `sesion_id` persistente en el navegador del usuario, permitiendo ver el progreso entre visitas.
+5. El frontend renderiza el resultado con una barra de compatibilidad animada, tags de keywords y sugerencias.
 
-### Instalación
+## 🛠️ Stack técnico
+
+| Capa | Tecnología |
+|---|---|
+| Frontend | React 18 + Vite, diseño custom (sin librerías de UI) |
+| Extracción de PDF | `pdf.js` (100% en el navegador, sin subir archivos) |
+| Exportación | `jsPDF` (reporte descargable en PDF) |
+| Hosting | **Amazon S3** (sitio estático) |
+| Backend | **AWS Lambda** (Node.js) con Function URL |
+| Base de datos | **Amazon DynamoDB** (historial de análisis) |
+| IA / LLM | Groq API (modelo Llama 3.3 70B) |
+| Desarrollo asistido | **Kiro** |
+
+## ☁️ Uso de AWS
+
+- **Amazon S3**: hosting del frontend como sitio web estático, con acceso público de solo lectura vía bucket policy.
+- **AWS Lambda**: backend serverless que orquesta la llamada al LLM y a DynamoDB, expuesto vía Function URL (sin necesidad de API Gateway).
+- **Amazon DynamoDB**: almacena el historial de análisis por sesión (`sesion_id` como partition key, `timestamp` como sort key), permitiendo mostrar comparaciones de progreso ("subiste de 40 a 72 puntos").
+
+## 🤖 Uso de Kiro
+
+_(Completar con el detalle específico de qué partes del proyecto se desarrollaron o iteraron usando Kiro — specs, hooks, MCP, steering — junto con capturas de pantalla del proceso.)_
+
+## 🚀 Cómo correrlo localmente
 
 ```bash
+git clone https://github.com/paquilodran/coach.git
+cd coach
 npm install
 npm run dev
 ```
 
-Abre la URL que muestre Vite, normalmente `http://localhost:5173`.
+Abre `http://localhost:5173` en tu navegador.
 
-## Configuración del backend
+> **Nota:** necesitas tu propia Lambda desplegada y su Function URL configurada en `src/CVCoach.jsx` (constante `LAMBDA_URL`) para que el análisis funcione, ya que el backend no está incluido en este repositorio por seguridad (no se expone la API key de Groq).
 
-La URL de la Lambda está definida actualmente en `src/CVCoach.jsx` como `LAMBDA_URL`. Configúrala con la Function URL de tu propia Lambda antes de desplegar o, preferiblemente, muévela a una variable de entorno de Vite para manejar distintos ambientes.
+## 📦 Despliegue en AWS
 
-La Lambda debe aceptar:
+### 1. Backend (Lambda)
+1. Crear función Lambda (Node.js 18.x, rol con permisos de DynamoDB).
+2. Pegar el código de `lambda/index.mjs`.
+3. Configurar variables de entorno: `GROQ_API_KEY`, `TABLA_HISTORIAL`.
+4. Habilitar Function URL (Auth: NONE, CORS abierto).
 
-- `POST` con `cv_texto`, `oferta_texto` y `sesion_id`.
-- `GET` con `?sesion_id=<id>` para devolver el historial, si se habilita DynamoDB.
+### 2. Base de datos (DynamoDB)
+1. Crear tabla `cv-coach-historial`.
+2. Partition key: `sesion_id` (String). Sort key: `timestamp` (Number).
 
-**Nunca incluyas claves de Groq, credenciales AWS ni archivos `.env` en el repositorio.** Las claves pertenecen a las variables de entorno de Lambda.
-
-## Build y despliegue en S3
-
+### 3. Frontend (S3)
 ```bash
 npm run build
 ```
+Sube el contenido de `dist/` a un bucket S3 con **Static website hosting** habilitado y una bucket policy de lectura pública.
 
-El comando genera `dist/`. Para desplegar, sube el **contenido** de `dist/` a un bucket S3 configurado para hosting estático. Esa carpeta se ignora en Git porque es un artefacto generado reproducible.
+## 🔮 Mejoras futuras
 
-## Estructura
+- Autenticación de usuarios (Amazon Cognito) para historial multi-dispositivo.
+- Comparación simultánea contra múltiples ofertas laborales.
+- Generación automática de sugerencias de reescritura de bullets del CV.
 
-```text
-cv-coach/
-├── src/
-│   ├── CVCoach.jsx     # Interfaz, extracción PDF y comunicación con Lambda
-│   └── main.jsx        # Punto de entrada React
-├── index.html
-├── vite.config.js
-├── package.json
-└── package-lock.json
-```
+## 👤 Autor
 
-Si conservas el código del backend, añádelo al repositorio en una ruta como `lambda/index.mjs`, sin credenciales.
+**Patricio Quilodrán** — Estudiante de Ingeniería en Informática, Duoc UC.
+[GitHub](https://github.com/paquilodran) · [LinkedIn](#)
 
-## Licencia
+---
 
-Uso académico / demostración de proyecto.
+_Proyecto desarrollado para el Reto 2: Aplicaciones Web del hackathon — combinando AWS, Kiro y APIs del navegador para resolver un problema real de empleabilidad._
