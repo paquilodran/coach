@@ -1123,11 +1123,116 @@
       color: #eef1ff;
     }
 
-    /* App root shell */
-    #root {
+    /* Light shell */
+    #root[data-shell-theme="light"] {
+      color-scheme: light;
+      background: #f0f2fa;
+      border: 1px solid #dae0f0;
+    }
+
+    #root[data-shell-theme="light"]>* {
+      color: #0f1830 !important;
+      background-color: #f0f2fa !important;
+    }
+
+    #root[data-shell-theme="light"] :is(h1, h2, h3, h4, p, label) {
+      color: #0f1830 !important;
+    }
+
+    #root[data-shell-theme="light"] :where(h1, h2, h3, h4, p, label, span, a, small, strong, li, legend, td, th) {
+      color: #0f1830 !important;
+    }
+
+    #root[data-shell-theme="light"] :where(div, section, article, form) {
+      color: #0f1830 !important;
+      background: #ffffff !important;
+      border-color: #dae0f0 !important;
+    }
+
+    #root[data-shell-theme="light"] :is(textarea, input, select) {
+      color: #0f1830 !important;
+      background: #ffffff !important;
+      border-color: #c5cfea !important;
+      border-radius: 9px !important;
+      font-family: Inter, ui-sans-serif, system-ui, sans-serif !important;
+    }
+
+    #root[data-shell-theme="light"] :is(textarea, input, select)::placeholder {
+      color: #6e7f9a !important;
+    }
+
+    #root[data-shell-theme="light"] :is(button, [role="button"]) {
+      color: #ffffff !important;
+      background: linear-gradient(135deg, #6c64f8, #5046e4) !important;
+      border-color: #3d32c4 !important;
+      border-radius: 9px !important;
+      font-family: Inter, ui-sans-serif, system-ui, sans-serif !important;
+      font-weight: 700 !important;
+      letter-spacing: .04em !important;
+    }
+
+    #root[data-shell-theme="light"] :is(button, [role="button"]):hover {
+      filter: brightness(1.08) !important;
+    }
+
+    #root[data-shell-theme="light"] :is(button, [role="button"]) :where(*) {
+      color: #ffffff !important;
+    }
+
+    /* Dark shell */
+    #root[data-shell-theme="dark"] {
       color-scheme: dark;
-      background: #12151A;
-      color: #E8EAED;
+      background: #111828;
+      border: 1px solid #232f48;
+    }
+
+    #root[data-shell-theme="dark"]>* {
+      color: #eef1ff !important;
+      background-color: #111828 !important;
+    }
+
+    #root[data-shell-theme="dark"] :is(h1, h2, h3, h4, p, label) {
+      color: #eef1ff !important;
+    }
+
+    #root[data-shell-theme="dark"] :where(h1, h2, h3, h4, p, label, span, a, small, strong, li, legend, td, th) {
+      color: #eef1ff !important;
+    }
+
+    #root[data-shell-theme="dark"] :where(div, section, article, form) {
+      color: #eef1ff !important;
+      background: #1a2238 !important;
+      border-color: #232f48 !important;
+    }
+
+    #root[data-shell-theme="dark"] :is(textarea, input, select) {
+      color: #eef1ff !important;
+      background: #111828 !important;
+      border-color: #334055 !important;
+      border-radius: 9px !important;
+      font-family: Inter, ui-sans-serif, system-ui, sans-serif !important;
+    }
+
+    #root[data-shell-theme="dark"] :is(textarea, input, select)::placeholder {
+      color: #8a97b4 !important;
+    }
+
+    #root[data-shell-theme="dark"] :is(button, [role="button"]) {
+      color: #ffffff !important;
+      background: linear-gradient(135deg, #a39bff, #9d95ff, #7b72f8) !important;
+      border-color: #7b72f8 !important;
+      border-radius: 9px !important;
+      font-family: Inter, ui-sans-serif, system-ui, sans-serif !important;
+      font-weight: 700 !important;
+      letter-spacing: .04em !important;
+    }
+
+    #root[data-shell-theme="dark"] :is(button, [role="button"]):hover {
+      filter: brightness(1.1) !important;
+    }
+
+    #root[data-shell-theme="dark"] :is(button, [role="button"]) :where(*) {
+      color: #ffffff !important;
     }
 
     /* ─── Export / Descarga Panel ───────────────────────────────────────── */
@@ -1714,36 +1819,7 @@
           </svg></button>
       </header>
       <div class="diagnostic-frame">
-        <div id="root">
-          <div style="padding: 8px; color: #E8EAED; background: #12151A; font-family: 'Inter', sans-serif; border-radius: 8px;">
-            <div style="background: #1C2028; border: 1px solid #2A2F3A; border-radius: 10px; padding: 24px; margin-bottom: 24px;">
-              <div style="margin-bottom: 20px;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                  <label style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #9CA3AF; text-transform: uppercase; letter-spacing: 0.05em;">01 · Tu CV</label>
-                  <div style="display: flex; align-items: center; gap: 16px;">
-                    <button id="diag-btn-ejemplo" type="button" style="background: none; border: none; padding: 0; font-size: 13px; color: #8B93A1; cursor: pointer; text-decoration: underline;">Usar ejemplo</button>
-                    <label style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #2DD4BF; cursor: pointer;">
-                      <span>Subir CV (.txt)</span>
-                      <input type="file" id="diag-file-upload" accept=".txt,text/plain" style="display: none;">
-                    </label>
-                  </div>
-                </div>
-                <textarea id="diag-cv-input" placeholder="Pega el texto completo de tu CV aquí..." style="width: 100%; min-height: 120px; background: #0F1115; border: 1px solid #2A2F3A; border-radius: 6px; padding: 12px; color: #E8EAED; font-size: 14px; font-family: 'Inter', sans-serif; resize: vertical; box-sizing: border-box;"></textarea>
-              </div>
-
-              <div>
-                <label style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #9CA3AF; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 8px;">02 · Oferta Laboral</label>
-                <textarea id="diag-oferta-input" placeholder="Pega el texto de la oferta de trabajo aquí..." style="width: 100%; min-height: 120px; background: #0F1115; border: 1px solid #2A2F3A; border-radius: 6px; padding: 12px; color: #E8EAED; font-size: 14px; font-family: 'Inter', sans-serif; resize: vertical; box-sizing: border-box;"></textarea>
-              </div>
-
-              <div id="diag-error-msg" style="display: none; margin-top: 16px; padding: 12px; background: rgba(245, 166, 35, 0.1); border: 1px solid rgba(245, 166, 35, 0.3); border-radius: 6px; font-size: 13px; color: #F5A623;"></div>
-
-              <button id="diag-btn-submit" type="button" style="margin-top: 20px; width: 100%; padding: 14px; background: #2DD4BF; color: #0F1115; border: none; border-radius: 6px; font-size: 14px; font-weight: 700; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.05em; text-transform: uppercase; cursor: pointer;">Ejecutar diagnóstico</button>
-            </div>
-
-            <div id="diag-result-card" style="display: none; background: #1C2028; border: 1px solid #2A2F3A; border-radius: 10px; padding: 24px;"></div>
-          </div>
-        </div>
+        <div id="root"></div>
       </div>
     </div>
   </section>
@@ -2188,119 +2264,8 @@
       }
       if (pdfButton) pdfButton.addEventListener("click", function () { exportFile("pdf"); });
       if (docxButton) docxButton.addEventListener("click", function () { exportFile("docx"); });
-
-      // Lógica vanilla defensiva para el diagnóstico modal
-      var diagCvInput = document.getElementById("diag-cv-input");
-      var diagOfertaInput = document.getElementById("diag-oferta-input");
-      var diagErrorMsg = document.getElementById("diag-error-msg");
-      var diagSubmitBtn = document.getElementById("diag-btn-submit");
-      var diagResultCard = document.getElementById("diag-result-card");
-      var diagEjemploBtn = document.getElementById("diag-btn-ejemplo");
-      var diagFileUpload = document.getElementById("diag-file-upload");
-
-      var SAMPLE_CV = "Patricio Quilodrán\nEstudiante de Ingeniería en Informática, Duoc UC.\nExperiencia en desarrollo fullstack (React, Node.js, Django), infraestructura cloud AWS (EC2, S3, Lambda, VPC), y ciberseguridad (Security Groups, análisis de vulnerabilidades).\nCertificaciones: AWS Academy Cloud Foundations, AWS Serverless Demonstrated, CSFPC y CAPC (CertiProf).";
-      var SAMPLE_OFERTA = "Buscamos Practicante de Desarrollo Cloud Junior.\nRequisitos: conocimientos de AWS (Lambda, S3, DynamoDB), experiencia con Docker y contenedores, nociones de CI/CD (GitHub Actions), conocimientos básicos de Python o Node.js, buena comunicación y trabajo en equipo.";
-
-      if (diagEjemploBtn) {
-        diagEjemploBtn.addEventListener("click", function () {
-          if (diagCvInput) diagCvInput.value = SAMPLE_CV;
-          if (diagOfertaInput) diagOfertaInput.value = SAMPLE_OFERTA;
-          if (diagErrorMsg) diagErrorMsg.style.display = "none";
-        });
-      }
-
-      if (diagFileUpload) {
-        diagFileUpload.addEventListener("change", function (e) {
-          var file = e.target.files && e.target.files[0];
-          if (!file) return;
-          var reader = new FileReader();
-          reader.onload = function (evt) {
-            if (diagCvInput) diagCvInput.value = evt.target.result;
-          };
-          reader.readAsText(file);
-        });
-      }
-
-      if (diagSubmitBtn) {
-        diagSubmitBtn.addEventListener("click", function () {
-          var cv = diagCvInput ? diagCvInput.value.trim() : "";
-          var oferta = diagOfertaInput ? diagOfertaInput.value.trim() : "";
-          if (!cv || !oferta) {
-            if (diagErrorMsg) {
-              diagErrorMsg.textContent = "Por favor completa tanto el CV como la oferta laboral antes de analizar.";
-              diagErrorMsg.style.display = "block";
-            }
-            return;
-          }
-          if (diagErrorMsg) diagErrorMsg.style.display = "none";
-          diagSubmitBtn.disabled = true;
-          diagSubmitBtn.textContent = "ANALIZANDO CON IA...";
-
-          fetch(LAMBDA_URL, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ cv_texto: cv, oferta_texto: oferta })
-          })
-            .then(function (res) {
-              if (!res.ok) throw new Error("Error en la respuesta del servidor (" + res.status + ")");
-              return res.json();
-            })
-            .then(function (data) {
-              if (data.error) throw new Error(data.error);
-              renderDiagResults(data);
-            })
-            .catch(function (err) {
-              if (diagErrorMsg) {
-                diagErrorMsg.textContent = err.message || "No se pudo completar el análisis.";
-                diagErrorMsg.style.display = "block";
-              }
-            })
-            .finally(function () {
-              diagSubmitBtn.disabled = false;
-              diagSubmitBtn.textContent = "EJECUTAR DIAGNÓSTICO";
-            });
-        });
-      }
-
-      function renderDiagResults(data) {
-        if (!diagResultCard) return;
-        var score = data.score_ats || 0;
-        var scoreColor = score >= 75 ? "#2DD4BF" : score >= 50 ? "#F5A623" : "#F87171";
-        
-        var presHtml = (data.keywords_presentes || []).map(function(k) {
-          return '<span style="font-size:12px;padding:4px 10px;border-radius:4px;background:rgba(45,212,191,0.1);border:1px solid rgba(45,212,191,0.3);color:#2DD4BF;">' + k + '</span>';
-        }).join(" ");
-
-        var faltHtml = (data.keywords_faltantes || []).map(function(k) {
-          return '<span style="font-size:12px;padding:4px 10px;border-radius:4px;background:rgba(245,166,35,0.1);border:1px solid rgba(245,166,35,0.3);color:#F5A623;">' + k + '</span>';
-        }).join(" ");
-
-        var fortHtml = (data.fortalezas || []).map(function(f) { return '<li>' + f + '</li>'; }).join("");
-        var sugHtml = (data.sugerencias || []).map(function(s) {
-          return '<div style="padding:12px;background:#0F1115;border:1px solid #2A2F3A;border-radius:6px;font-size:14px;color:#D1D5DB;margin-bottom:8px;">' + s + '</div>';
-        }).join("");
-
-        diagResultCard.innerHTML = 
-          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">' +
-            '<span style="font-family:\'JetBrains Mono\',monospace;font-size:12px;color:#9CA3AF;text-transform:uppercase;">COMPATIBILIDAD ATS</span>' +
-            '<span style="font-family:\'JetBrains Mono\',monospace;font-size:32px;font-weight:700;color:' + scoreColor + ';">' + score + '<span style="font-size:16px;color:#6B7280;">/100</span></span>' +
-          '</div>' +
-          '<div style="height:8px;background:#0F1115;border-radius:4px;overflow:hidden;border:1px solid #2A2F3A;margin-bottom:16px;">' +
-            '<div style="height:100%;width:' + score + '%;background:' + scoreColor + ';"></div>' +
-          '</div>' +
-          '<p style="font-size:14px;color:#9CA3AF;margin-bottom:20px;line-height:1.5;">' + (data.resumen || "") + '</p>' +
-          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">' +
-            '<div><div style="font-size:11px;color:#2DD4BF;text-transform:uppercase;margin-bottom:8px;font-weight:700;">Keywords Presentes</div><div style="display:flex;flex-wrap:wrap;gap:6px;">' + presHtml + '</div></div>' +
-            '<div><div style="font-size:11px;color:#F5A623;text-transform:uppercase;margin-bottom:8px;font-weight:700;">Keywords Faltantes</div><div style="display:flex;flex-wrap:wrap;gap:6px;">' + faltHtml + '</div></div>' +
-          '</div>' +
-          '<div style="margin-bottom:20px;"><div style="font-size:12px;color:#9CA3AF;text-transform:uppercase;margin-bottom:8px;font-weight:700;">Fortalezas Detectadas</div><ul style="margin:0;padding-left:18px;color:#D1D5DB;font-size:14px;line-height:1.6;">' + fortHtml + '</ul></div>' +
-          '<div><div style="font-size:12px;color:#9CA3AF;text-transform:uppercase;margin-bottom:8px;font-weight:700;">Sugerencias de Mejora</div>' + sugHtml + '</div>';
-
-        diagResultCard.style.display = "block";
-      }
     })();
   </script>
-  <script type="module" crossorigin src="./assets/index-BAx9T7Fx.js"></script>
 </body>
 
 </html>
