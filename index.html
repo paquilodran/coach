@@ -1670,12 +1670,15 @@
 
     /* ─── Historial de Progreso ──────────────────────────────────────────── */
     .historial-toggle-row {
+      position: sticky;
+      bottom: 0;
+      z-index: 5;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-top: .7rem;
-      padding-top: .7rem;
-      border-top: 1px solid var(--line);
+      padding: .8rem 0 .3rem;
+      /* gradient so the button floats cleanly over scrolled content */
+      background: linear-gradient(to bottom, transparent 0%, var(--surface) 38%);
     }
 
     .historial-toggle-btn {
@@ -2029,19 +2032,7 @@
         <div id="root"></div>
       </div>
 
-      <!-- Historial de progreso de sesión -->
-      <div class="historial-toggle-row">
-        <button id="historial-toggle" class="historial-toggle-btn" type="button" aria-expanded="false"
-          aria-controls="historial-panel">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
-            stroke-linejoin="round" aria-hidden="true">
-            <path d="M4 19V5M4 19h16" />
-            <path d="m8 15 3-4 3 2 5-6" />
-          </svg>
-          Ver progreso de sesión
-        </button>
-      </div>
-
+      <!-- Historial de progreso de sesión: panel primero, toggle sticky al fondo -->
       <div id="historial-panel" class="historial-panel" hidden>
         <div class="historial-header">
           <div>
@@ -2060,6 +2051,19 @@
           aria-label="Gráfico de evolución del score ATS"></canvas>
         <p id="historial-empty" class="historial-empty">Realiza un análisis para comenzar a ver tu progreso aquí.</p>
         <div id="historial-entries" class="historial-entries"></div>
+      </div>
+
+      <!-- Toggle sticky al fondo del panel (no afecta el layout del React) -->
+      <div class="historial-toggle-row">
+        <button id="historial-toggle" class="historial-toggle-btn" type="button" aria-expanded="false"
+          aria-controls="historial-panel">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19V5M4 19h16" />
+            <path d="m8 15 3-4 3 2 5-6" />
+          </svg>
+          Ver progreso de sesión
+        </button>
       </div>
 
     </div>
