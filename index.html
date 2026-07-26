@@ -1819,7 +1819,50 @@
           </svg></button>
       </header>
       <div class="diagnostic-frame">
-        <div id="root"></div>
+        <div id="root">
+          <div style="padding: 8px; color: #E8EAED; background: #12151A; font-family: 'Inter', sans-serif; border-radius: 8px;">
+            <!-- DynamoDB Historial Widget -->
+            <div id="diag-dynamodb-history" style="display: none; background: #1C2028; border: 1px solid #2A2F3A; border-radius: 10px; padding: 16px 20px; margin-bottom: 20px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #2DD4BF; text-transform: uppercase; letter-spacing: 0.08em; display: flex; align-items: center; gap: 6px;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+                  Historial de Diagnósticos en AWS DynamoDB
+                </span>
+                <span id="diag-history-count" style="font-size: 12px; color: #9CA3AF; font-family: 'JetBrains Mono', monospace;"></span>
+              </div>
+              <div id="diag-history-timeline" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;"></div>
+            </div>
+
+            <!-- Form Container -->
+            <div style="background: #1C2028; border: 1px solid #2A2F3A; border-radius: 10px; padding: 24px; margin-bottom: 24px;">
+              <div style="margin-bottom: 20px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                  <label style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #9CA3AF; text-transform: uppercase; letter-spacing: 0.05em;">01 · Tu CV</label>
+                  <div style="display: flex; align-items: center; gap: 16px;">
+                    <button id="diag-btn-ejemplo" type="button" style="background: none; border: none; padding: 0; font-size: 13px; color: #8B93A1; cursor: pointer; text-decoration: underline;">Usar ejemplo</button>
+                    <label style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #2DD4BF; cursor: pointer;">
+                      <span>Subir CV (.txt)</span>
+                      <input type="file" id="diag-file-upload" accept=".txt,text/plain" style="display: none;">
+                    </label>
+                  </div>
+                </div>
+                <textarea id="diag-cv-input" placeholder="Pega el texto completo de tu CV aquí..." style="width: 100%; min-height: 120px; background: #0F1115; border: 1px solid #2A2F3A; border-radius: 6px; padding: 12px; color: #E8EAED; font-size: 14px; font-family: 'Inter', sans-serif; resize: vertical; box-sizing: border-box;"></textarea>
+              </div>
+
+              <div>
+                <label style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #9CA3AF; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 8px;">02 · Oferta Laboral</label>
+                <textarea id="diag-oferta-input" placeholder="Pega el texto de la oferta de trabajo aquí..." style="width: 100%; min-height: 120px; background: #0F1115; border: 1px solid #2A2F3A; border-radius: 6px; padding: 12px; color: #E8EAED; font-size: 14px; font-family: 'Inter', sans-serif; resize: vertical; box-sizing: border-box;"></textarea>
+              </div>
+
+              <div id="diag-error-msg" style="display: none; margin-top: 16px; padding: 12px; background: rgba(245, 166, 35, 0.1); border: 1px solid rgba(245, 166, 35, 0.3); border-radius: 6px; font-size: 13px; color: #F5A623;"></div>
+
+              <button id="diag-btn-submit" type="button" style="margin-top: 20px; width: 100%; padding: 14px; background: #2DD4BF; color: #0F1115; border: none; border-radius: 6px; font-size: 14px; font-weight: 700; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.05em; text-transform: uppercase; cursor: pointer;">Ejecutar diagnóstico</button>
+            </div>
+
+            <!-- Results Card -->
+            <div id="diag-result-card" style="display: none; background: #1C2028; border: 1px solid #2A2F3A; border-radius: 10px; padding: 24px;"></div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -2264,8 +2307,185 @@
       }
       if (pdfButton) pdfButton.addEventListener("click", function () { exportFile("pdf"); });
       if (docxButton) docxButton.addEventListener("click", function () { exportFile("docx"); });
+
+      // ─── Lógica de Diagnóstico & Historial DynamoDB ────────────────────────
+      function getSesionId() {
+        var sid = localStorage.getItem("cvcoach_sesion_id");
+        if (!sid) {
+          sid = "sesion-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+          localStorage.setItem("cvcoach_sesion_id", sid);
+        }
+        return sid;
+      }
+
+      function cargarHistorialDynamoDB() {
+        var sid = getSesionId();
+        fetch(LAMBDA_URL + "?sesion_id=" + sid)
+          .then(function (res) { return res.ok ? res.json() : { historial: [] }; })
+          .then(function (data) {
+            renderHistorialTimeline(data.historial || []);
+          })
+          .catch(function (err) {
+            console.warn("Error al cargar historial DynamoDB:", err);
+          });
+      }
+
+      function renderHistorialTimeline(items) {
+        var widget = document.getElementById("diag-dynamodb-history");
+        var countEl = document.getElementById("diag-history-count");
+        var timelineEl = document.getElementById("diag-history-timeline");
+        if (!widget || !timelineEl) return;
+
+        if (!items || items.length === 0) {
+          widget.style.display = "none";
+          return;
+        }
+
+        widget.style.display = "block";
+        if (countEl) countEl.textContent = items.length + (items.length === 1 ? " registro en DynamoDB" : " registros en DynamoDB");
+
+        var html = "";
+        items.forEach(function (item, idx) {
+          var score = item.score_ats || 0;
+          var color = score >= 75 ? "#2DD4BF" : score >= 50 ? "#F5A623" : "#F87171";
+          var hora = item.timestamp ? new Date(item.timestamp).toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" }) : ("#" + (idx + 1));
+
+          html += '<div style="display:flex;align-items:center;gap:6px;background:#0F1115;border:1px solid #2A2F3A;padding:4px 10px;border-radius:6px;">' +
+            '<span style="font-size:11px;color:#6B7280;font-family:\'JetBrains Mono\',monospace;">' + hora + ':</span>' +
+            '<span style="font-family:\'JetBrains Mono\',monospace;font-size:13px;font-weight:700;color:' + color + ';">' + score + ' pts</span>' +
+            '</div>';
+          if (idx < items.length - 1) {
+            html += '<span style="color:#4B5563;font-size:12px;">→</span>';
+          }
+        });
+
+        if (items.length > 1) {
+          var primerScore = items[0].score_ats || 0;
+          var ultimoScore = items[items.length - 1].score_ats || 0;
+          var diff = ultimoScore - primerScore;
+          if (diff > 0) {
+            html += '<span style="font-size:12px;color:#2DD4BF;margin-left:8px;font-weight:600;">+' + diff + ' pts desde tu 1er intento</span>';
+          }
+        }
+
+        timelineEl.innerHTML = html;
+      }
+
+      // Cargar el historial en cuanto abre la página / modal
+      cargarHistorialDynamoDB();
+
+      var diagCvInput = document.getElementById("diag-cv-input");
+      var diagOfertaInput = document.getElementById("diag-oferta-input");
+      var diagErrorMsg = document.getElementById("diag-error-msg");
+      var diagSubmitBtn = document.getElementById("diag-btn-submit");
+      var diagResultCard = document.getElementById("diag-result-card");
+      var diagEjemploBtn = document.getElementById("diag-btn-ejemplo");
+      var diagFileUpload = document.getElementById("diag-file-upload");
+
+      var SAMPLE_CV = "Patricio Quilodrán\nEstudiante de Ingeniería en Informática, Duoc UC.\nExperiencia en desarrollo fullstack (React, Node.js, Django), infraestructura cloud AWS (EC2, S3, Lambda, VPC), y ciberseguridad (Security Groups, análisis de vulnerabilidades).\nCertificaciones: AWS Academy Cloud Foundations, AWS Serverless Demonstrated, CSFPC y CAPC (CertiProf).";
+      var SAMPLE_OFERTA = "Buscamos Practicante de Desarrollo Cloud Junior.\nRequisitos: conocimientos de AWS (Lambda, S3, DynamoDB), experiencia con Docker y contenedores, nociones de CI/CD (GitHub Actions), conocimientos básicos de Python o Node.js, buena comunicación y trabajo en equipo.";
+
+      if (diagEjemploBtn) {
+        diagEjemploBtn.addEventListener("click", function () {
+          if (diagCvInput) diagCvInput.value = SAMPLE_CV;
+          if (diagOfertaInput) diagOfertaInput.value = SAMPLE_OFERTA;
+          if (diagErrorMsg) diagErrorMsg.style.display = "none";
+        });
+      }
+
+      if (diagFileUpload) {
+        diagFileUpload.addEventListener("change", function (e) {
+          var file = e.target.files && e.target.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function (evt) {
+            if (diagCvInput) diagCvInput.value = evt.target.result;
+          };
+          reader.readAsText(file);
+        });
+      }
+
+      if (diagSubmitBtn) {
+        diagSubmitBtn.addEventListener("click", function () {
+          var cv = diagCvInput ? diagCvInput.value.trim() : "";
+          var oferta = diagOfertaInput ? diagOfertaInput.value.trim() : "";
+          if (!cv || !oferta) {
+            if (diagErrorMsg) {
+              diagErrorMsg.textContent = "Por favor completa tanto el CV como la oferta laboral antes de analizar.";
+              diagErrorMsg.style.display = "block";
+            }
+            return;
+          }
+          if (diagErrorMsg) diagErrorMsg.style.display = "none";
+          diagSubmitBtn.disabled = true;
+          diagSubmitBtn.textContent = "ANALIZANDO CON IA...";
+
+          fetch(LAMBDA_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ cv_texto: cv, oferta_texto: oferta, sesion_id: getSesionId() })
+          })
+            .then(function (res) {
+              if (!res.ok) throw new Error("Error en la respuesta del servidor (" + res.status + ")");
+              return res.json();
+            })
+            .then(function (data) {
+              if (data.error) throw new Error(data.error);
+              renderDiagResults(data);
+              cargarHistorialDynamoDB();
+            })
+            .catch(function (err) {
+              if (diagErrorMsg) {
+                diagErrorMsg.textContent = err.message || "No se pudo completar el análisis.";
+                diagErrorMsg.style.display = "block";
+              }
+            })
+            .finally(function () {
+              diagSubmitBtn.disabled = false;
+              diagSubmitBtn.textContent = "EJECUTAR DIAGNÓSTICO";
+            });
+        });
+      }
+
+      function renderDiagResults(data) {
+        if (!diagResultCard) return;
+        var score = data.score_ats || 0;
+        var scoreColor = score >= 75 ? "#2DD4BF" : score >= 50 ? "#F5A623" : "#F87171";
+
+        var presHtml = (data.keywords_presentes || []).map(function (k) {
+          return '<span style="font-size:12px;padding:4px 10px;border-radius:4px;background:rgba(45,212,191,0.1);border:1px solid rgba(45,212,191,0.3);color:#2DD4BF;">' + k + '</span>';
+        }).join(" ");
+
+        var faltHtml = (data.keywords_faltantes || []).map(function (k) {
+          return '<span style="font-size:12px;padding:4px 10px;border-radius:4px;background:rgba(245,166,35,0.1);border:1px solid rgba(245,166,35,0.3);color:#F5A623;">' + k + '</span>';
+        }).join(" ");
+
+        var fortHtml = (data.fortalezas || []).map(function (f) { return '<li>' + f + '</li>'; }).join("");
+        var sugHtml = (data.sugerencias || []).map(function (s) {
+          return '<div style="padding:12px;background:#0F1115;border:1px solid #2A2F3A;border-radius:6px;font-size:14px;color:#D1D5DB;margin-bottom:8px;">' + s + '</div>';
+        }).join("");
+
+        diagResultCard.innerHTML =
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">' +
+          '<span style="font-family:\'JetBrains Mono\',monospace;font-size:12px;color:#9CA3AF;text-transform:uppercase;">COMPATIBILIDAD ATS</span>' +
+          '<span style="font-family:\'JetBrains Mono\',monospace;font-size:32px;font-weight:700;color:' + scoreColor + ';">' + score + '<span style="font-size:16px;color:#6B7280;">/100</span></span>' +
+          '</div>' +
+          '<div style="height:8px;background:#0F1115;border-radius:4px;overflow:hidden;border:1px solid #2A2F3A;margin-bottom:16px;">' +
+          '<div style="height:100%;width:' + score + '%;background:' + scoreColor + ';"></div>' +
+          '</div>' +
+          '<p style="font-size:14px;color:#9CA3AF;margin-bottom:20px;line-height:1.5;">' + (data.resumen || "") + '</p>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">' +
+          '<div><div style="font-size:11px;color:#2DD4BF;text-transform:uppercase;margin-bottom:8px;font-weight:700;">Keywords Presentes</div><div style="display:flex;flex-wrap:wrap;gap:6px;">' + presHtml + '</div></div>' +
+          '<div><div style="font-size:11px;color:#F5A623;text-transform:uppercase;margin-bottom:8px;font-weight:700;">Keywords Faltantes</div><div style="display:flex;flex-wrap:wrap;gap:6px;">' + faltHtml + '</div></div>' +
+          '</div>' +
+          '<div style="margin-bottom:20px;"><div style="font-size:12px;color:#9CA3AF;text-transform:uppercase;margin-bottom:8px;font-weight:700;">Fortalezas Detectadas</div><ul style="margin:0;padding-left:18px;color:#D1D5DB;font-size:14px;line-height:1.6;">' + fortHtml + '</ul></div>' +
+          '<div><div style="font-size:12px;color:#9CA3AF;text-transform:uppercase;margin-bottom:8px;font-weight:700;">Sugerencias de Mejora</div>' + sugHtml + '</div>';
+
+        diagResultCard.style.display = "block";
+      }
     })();
   </script>
+  <script type="module" crossorigin src="./assets/index-BAx9T7Fx.js"></script>
 </body>
 
 </html>
