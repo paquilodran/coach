@@ -35,43 +35,47 @@
       } catch (e) { CV_SESION_ID = 'ses-' + Date.now(); }
       window.CV_SESION_ID = CV_SESION_ID;
 
-      // 2. Intercepta fetch para inyectar sesion_id y capturar scores
-      var _fetch = window.fetch;
-      window.fetch = function (url, opts) {
-        var urlStr = typeof url === 'string' ? url : (url && url.url) || '';
-        var isLambda = urlStr.indexOf('lambda-url') !== -1 || urlStr.indexOf('on.aws') !== -1;
+      // 2. Intercepta fetch de manera segura (bind a window)
+      if (typeof window.fetch === 'function') {
+        var _fetch = window.fetch.bind(window);
+        window.fetch = function (url, opts) {
+          var urlStr = typeof url === 'string' ? url : (url && url.url) || '';
+          var isLambda = urlStr.indexOf('lambda-url') !== -1 || urlStr.indexOf('on.aws') !== -1;
 
-        if (isLambda && opts && opts.method && opts.method.toUpperCase() === 'POST' && opts.body) {
-          try {
-            var body = JSON.parse(opts.body);
-            if (body && !body.sesion_id && body.accion !== 'generar_cv') {
-              body.sesion_id = CV_SESION_ID;
-              opts = Object.assign({}, opts, { body: JSON.stringify(body) });
-            }
-          } catch (e) { }
-        }
-
-        var promise = _fetch.call(this, url, opts);
-
-        if (isLambda) {
-          return promise.then(function (resp) {
-            var clone = resp.clone();
-            clone.json().then(function (data) {
-              if (data && typeof data.score_ats === 'number') {
-                try {
-                  var hist = JSON.parse(localStorage.getItem('cv-coach-historial') || '[]');
-                  hist.push({ score_ats: data.score_ats, resumen: data.resumen || '', timestamp: Date.now() });
-                  if (hist.length > 20) hist = hist.slice(-20);
-                  localStorage.setItem('cv-coach-historial', JSON.stringify(hist));
-                  if (typeof window.cvCoachRenderHistorial === 'function') window.cvCoachRenderHistorial();
-                } catch (e) { }
+          if (isLambda && opts && opts.method && opts.method.toUpperCase() === 'POST' && opts.body) {
+            try {
+              var body = JSON.parse(opts.body);
+              if (body && !body.sesion_id && body.accion !== 'generar_cv') {
+                body.sesion_id = CV_SESION_ID;
+                opts = Object.assign({}, opts, { body: JSON.stringify(body) });
               }
-            }).catch(function () { });
-            return resp;
-          });
-        }
-        return promise;
-      };
+            } catch (e) { }
+          }
+
+          var promise = opts ? _fetch(url, opts) : _fetch(url);
+
+          if (isLambda) {
+            return promise.then(function (resp) {
+              try {
+                var clone = resp.clone();
+                clone.json().then(function (data) {
+                  if (data && typeof data.score_ats === 'number') {
+                    try {
+                      var hist = JSON.parse(localStorage.getItem('cv-coach-historial') || '[]');
+                      hist.push({ score_ats: data.score_ats, resumen: data.resumen || '', timestamp: Date.now() });
+                      if (hist.length > 20) hist = hist.slice(-20);
+                      localStorage.setItem('cv-coach-historial', JSON.stringify(hist));
+                      if (typeof window.cvCoachRenderHistorial === 'function') window.cvCoachRenderHistorial();
+                    } catch (e) { }
+                  }
+                }).catch(function () { });
+              } catch (e) { }
+              return resp;
+            });
+          }
+          return promise;
+        };
+      }
     })();
   </script>
 
