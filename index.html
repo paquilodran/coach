@@ -1822,15 +1822,20 @@
         <div id="root">
           <div style="padding: 8px; color: #E8EAED; background: #12151A; font-family: 'Inter', sans-serif; border-radius: 8px;">
             <!-- DynamoDB Historial Widget -->
-            <div id="diag-dynamodb-history" style="display: none; background: #1C2028; border: 1px solid #2A2F3A; border-radius: 10px; padding: 16px 20px; margin-bottom: 20px;">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <div id="diag-dynamodb-history" style="background: #1C2028; border: 1px solid #2A2F3A; border-radius: 10px; padding: 16px 20px; margin-bottom: 20px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
                 <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #2DD4BF; text-transform: uppercase; letter-spacing: 0.08em; display: flex; align-items: center; gap: 6px;">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
-                  Historial de Diagnósticos en AWS DynamoDB
+                  Historial de Diagnósticos (AWS DynamoDB)
                 </span>
-                <span id="diag-history-count" style="font-size: 12px; color: #9CA3AF; font-family: 'JetBrains Mono', monospace;"></span>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                  <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #9CA3AF;">ID Sesión: <strong id="diag-session-id-display" style="color: #2DD4BF;">-</strong></span>
+                  <button id="diag-btn-copy-session" type="button" style="background: none; border: 1px solid #2A2F3A; border-radius: 4px; padding: 3px 8px; color: #9CA3AF; font-size: 11px; font-family: 'JetBrains Mono', monospace; cursor: pointer;">Copiar ID</button>
+                </div>
               </div>
-              <div id="diag-history-timeline" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;"></div>
+              <div id="diag-history-timeline" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: #9CA3AF;">
+                Cargando historial de DynamoDB...
+              </div>
             </div>
 
             <!-- Form Container -->
@@ -2315,7 +2320,19 @@
           sid = "sesion-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
           localStorage.setItem("cvcoach_sesion_id", sid);
         }
+        var displayEl = document.getElementById("diag-session-id-display");
+        if (displayEl) displayEl.textContent = sid;
         return sid;
+      }
+
+      var copyBtn = document.getElementById("diag-btn-copy-session");
+      if (copyBtn) {
+        copyBtn.addEventListener("click", function () {
+          var sid = getSesionId();
+          navigator.clipboard.writeText(sid);
+          copyBtn.textContent = "¡Copiado!";
+          setTimeout(function () { copyBtn.textContent = "Copiar ID"; }, 2000);
+        });
       }
 
       function cargarHistorialDynamoDB() {
@@ -2331,18 +2348,13 @@
       }
 
       function renderHistorialTimeline(items) {
-        var widget = document.getElementById("diag-dynamodb-history");
-        var countEl = document.getElementById("diag-history-count");
         var timelineEl = document.getElementById("diag-history-timeline");
-        if (!widget || !timelineEl) return;
+        if (!timelineEl) return;
 
         if (!items || items.length === 0) {
-          widget.style.display = "none";
+          timelineEl.innerHTML = '<span style="font-size:12px;color:#6B7280;font-style:italic;">Aún no hay diagnósticos registrados para esta sesión en DynamoDB. Ejecuta tu primer diagnóstico para guardarlo.</span>';
           return;
         }
-
-        widget.style.display = "block";
-        if (countEl) countEl.textContent = items.length + (items.length === 1 ? " registro en DynamoDB" : " registros en DynamoDB");
 
         var html = "";
         items.forEach(function (item, idx) {
