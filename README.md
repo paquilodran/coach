@@ -118,9 +118,13 @@ Sube el contenido de `dist/` a un bucket S3 con **Static website hosting** habil
 
 ## Mejoras futuras
 
-- Autenticación de usuarios (Amazon Cognito) para historial multi-dispositivo.
-- Comparación simultánea contra múltiples ofertas laborales.
-- Generación automática de sugerencias de reescritura de bullets del CV.
+Las siguientes mejoras están identificadas pero no implementadas debido a las restricciones de AWS Academy (sin soporte para Cognito ni creación de usuarios IAM, y credenciales que expiran por sesión):
+
+- **Comparación simultánea contra múltiples ofertas**: analizar el mismo CV contra varias ofertas en paralelo y rankearlas por compatibilidad.
+- **Historial visual de progreso**: gráfico de evolución del score ATS entre análisis de la misma sesión, para que el usuario vea el impacto de cada iteración del CV.
+- **Exportación del historial**: descargar todos los análisis de una sesión como CSV o PDF consolidado.
+- **Soporte multiidioma**: el sistema actual funciona en español e inglés, pero el prompt podría extenderse para detectar el idioma automáticamente y devolver el análisis en el mismo idioma del CV.
+- **Análisis de LinkedIn**: además del CV, permitir pegar el texto del perfil de LinkedIn y compararlo con la oferta.
 
 ## Autor
 
